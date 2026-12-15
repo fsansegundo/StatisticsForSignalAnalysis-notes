@@ -1,0 +1,76 @@
+# Quarto
+
+
+
+```{=latex}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    axis/.style={->, >=Stealth, thick, black!80},
+    gridline/.style={very thin, black!15},
+    ticklabel/.style={font=\scriptsize, fill=white, inner sep=1pt}
+]
+
+% =========================================================================
+% PLOT 1: Power Distribution over Frequencies
+% =========================================================================
+\begin{scope}[shift={(0, 5.6)}]
+    \node[font=\bfseries\small, anchor=west] at (-4.8, 4.15) {(a) Power Distribution $|c_k|^2$ over Frequencies};
+    \draw[gridline, step=1] (-4.5,0) grid (4.5,3.2);
+    \draw[axis] (-4.8,0) -- (4.9,0) node[right, font=\footnotesize] {$f$ (Hz)};
+    \draw[axis] (0,0) -- (0,3.45) node[above=2pt, font=\footnotesize] {Power $|c_k|^2$};
+
+    \foreach \x in {-4,-3,-2,-1,1,2,3,4}
+        \draw (\x, 2pt) -- (\x, -2pt) node[below, ticklabel] {$\x$};
+    % Scale y-axis by 1/3 so 9 units = 3 cm
+    \foreach \y/\val in {1/3, 2/6, 3/9}
+        \draw (2pt, \y) -- (-2pt, \y) node[left, ticklabel] {$\val$};
+
+    % Stems (y scaled by 1/3)
+    \foreach \f/\p/\h in {-4/4/1.333, -1/9/3.0, 0/1/0.333, 3/4/1.333} {
+        \draw[blue!75!black, very thick] (\f, 0) -- (\f, \h);
+        \fill[blue!75!black] (\f, \h) circle (2.2pt)
+            node[above=2pt, font=\scriptsize, fill=white, inner sep=1pt] {$\p$};
+    }
+\end{scope}
+
+% =========================================================================
+% PLOT 2: Real Part Re{x(t)} over one period T_0 = 1 s
+% =========================================================================
+\begin{scope}[shift={(0, 1.9)}]
+    \node[font=\bfseries\small, anchor=west] at (-4.8, 2.55) {(b) Real Part $\operatorname{Re}\{x(t)\} = 1 + 3\cos(2\pi t) - 2\cos(6\pi t) - 2\cos(8\pi t)$};
+    \draw[gridline, xstep=1, ystep=0.7] (-4,-1.75) grid (4,2.1);
+    \draw[axis] (-4.3,0) -- (4.5,0) node[right, font=\footnotesize] {$t$ (s)};
+    \draw[axis] (-4,-1.8) -- (-4,2.2) node[left=2pt, font=\footnotesize] {$\operatorname{Re}\{x(t)\}$};
+
+    \foreach \t/\xpos in {0.25/-2, 0.5/0, 0.75/2, 1.0/4}
+        \draw (\xpos, 2pt) -- (\xpos, -2pt) node[below, ticklabel] {$\t$};
+    \foreach \val/\ypos in {-4/-1.4, -2/-0.7, 2/0.7, 4/1.4}
+        \draw (-4+2pt, \ypos) -- (-4-2pt, \ypos) node[left, ticklabel] {$\val$};
+
+    \draw[red!80!black, very thick, domain=0:1, samples=250]
+        plot ({8*\x - 4}, {0.35*(1 + 3*cos(deg(2*pi*\x)) - 2*cos(deg(6*pi*\x)) - 2*cos(deg(8*pi*\x)))});
+\end{scope}
+
+% =========================================================================
+% PLOT 3: Imaginary Part Im{x(t)} over one period T_0 = 1 s
+% =========================================================================
+\begin{scope}[shift={(0, -2.6)}]
+    \node[font=\bfseries\small, anchor=west] at (-4.8, 2.45) {(c) Imaginary Part $\operatorname{Im}\{x(t)\} = -3\sin(2\pi t) - 2\sin(6\pi t) + 2\sin(8\pi t)$};
+    \draw[gridline, xstep=1, ystep=0.7] (-4,-1.9) grid (4,1.9);
+    \draw[axis] (-4.3,0) -- (4.5,0) node[right, font=\footnotesize] {$t$ (s)};
+    \draw[axis] (-4,-2.0) -- (-4,2.1) node[left=2pt, font=\footnotesize] {$\operatorname{Im}\{x(t)\}$};
+
+    \foreach \t/\xpos in {0.25/-2, 0.5/0, 0.75/2, 1.0/4}
+        \draw (\xpos, 2pt) -- (\xpos, -2pt) node[below, ticklabel] {$\t$};
+    \foreach \val/\ypos in {-4/-1.4, -2/-0.7, 2/0.7, 4/1.4}
+        \draw (-4+2pt, \ypos) -- (-4-2pt, \ypos) node[left, ticklabel] {$\val$};
+
+    \draw[teal!80!black, very thick, domain=0:1, samples=250]
+        plot ({8*\x - 4}, {0.35*(-3*sin(deg(2*pi*\x)) - 2*sin(deg(6*pi*\x)) + 2*sin(deg(8*pi*\x)))});
+\end{scope}
+
+\end{tikzpicture}
+\caption{Power Spectral Distribution and Real and Imaginary part of $x(t)$.}
+\label{fig:ej9-espectro}
+\end{figure}

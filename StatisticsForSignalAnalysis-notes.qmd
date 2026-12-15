@@ -1,0 +1,109 @@
+---
+title: "A First Course in Statistics for Signal Analysis, 3rd edition"
+subtitle: "by W.A. Woyczynski"
+author: "Notes by Fernando San Segundo"
+date: ""
+format:
+  pdf:
+    documentclass: book
+    colorlinks: true
+    keep-tex: false
+    include-in-header: preamble.tex
+    csl: ieee.csl 
+    number-sections: true
+    number-depth: 3
+  # html: default
+pdf-engine: xelatex
+lang: en
+# mainfont: "Times New Roman"
+fontsize: 11pt
+geometry: margin=2.5cm
+header-includes:
+  - \usepackage{titling}
+  - \usepackage{graphicx}
+  # - \pretitle{\begin{center}\includegraphics[width=0.5\textwidth]{figures/logo_comillas.png}\\[2cm]\LARGE}
+  # - \posttitle{\end{center}}
+  - \usepackage{setspace}
+  - \usepackage{parskip}
+  - \usepackage[dvipsnames]{xcolor}
+  # - \reversemarginpar
+# bibliography: "./sp.bib" 
+# biblio-title: ''
+# link-citations: true
+---
+
+<!-- \begin{center} -->
+<!--   \includegraphics[width=0.2\textwidth]{figures/logo_comillas.png} -->
+<!-- \end{center} -->
+
+<!-- \vspace{1cm} -->
+
+<!-- \begin{center} -->
+<!-- \textbf{\Large MÁSTER UNIVERSITARIO EN INGENIERÍA INDUSTRIAL} -->
+
+<!-- \vspace{2cm} -->
+
+<!-- \Huge\textbf{TRABAJO FIN DE MÁSTER} -->
+
+<!-- \vspace{2cm} -->
+
+<!-- \begin{spacing}{1.3} -->
+<!-- \LARGE\textbf{Clasificación de especies de fauna en imágenes del parque nacional de Taï usando técnicas de inteligencia artificial.} -->
+
+<!-- \vspace{2cm} -->
+
+<!-- \Large Madrid \\ -->
+<!-- 2025 -->
+
+<!-- \vfill -->
+
+<!-- \begin{flushleft} -->
+<!-- \large -->
+<!-- \textbf{Autor:} María Tambo Guerrero\\ -->
+<!-- \textbf{Director:} Fernando San Segundo Barahona -->
+<!-- \end{flushleft} -->
+
+<!-- \end{spacing} -->
+
+<!-- \end{center} -->
+
+
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+
+\newpage
+
+<!-- Summary -->
+<!-- {{< include _Ch00.qmd >}}   -->
+
+{{< include _Ch01.qmd >}}
+
+<!-- {{< include _Ch02.qmd >}} -->
+
+<!-- {{< include _Ch03.qmd >}} -->
+
+<!-- {{< include _Ch04_V4.qmd >}} -->
+
+<!-- {{< include _Ch05_V2.qmd >}} -->
+
+<!-- {{< include _Ch06.qmd >}} -->
+
+
+<!-- \appendix -->
+
+<!-- {{< include _ChODS2.qmd >}} -->
+
+
+
+
+<!-- \pagestyle{plain} -->
+
+<!-- # Referencias {.unnumbered} -->
+
+<!-- ::: {#refs} -->
+<!-- ::: -->
+
+

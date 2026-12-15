@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Exercises 12*, 13* &amp; 14* — Fourier Partial Sums, A/D Conversion &amp; Additive Uniform Noise</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --accent-3: #10b981;
+    --accent-4: #f43f5e;
+    --accent-5: #a855f7;
+    --code-bg: #0b1120;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.4rem 2rem;
+  }
+  header h1 {
+    margin: 0 0 0.3rem 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 1.4rem;
+    display: grid;
+    gap: 1.2rem;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.35rem;
+  }
+  .card h2 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.05rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .badge.ex13 {
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--accent-3);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  .badge.ex14 {
+    background: rgba(244, 63, 94, 0.14);
+    color: var(--accent-4);
+    border-color: rgba(244, 63, 94, 0.3);
+  }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0.9rem;
+  }
+  @media (max-width: 980px) {
+    .formula-grid { grid-template-columns: 1fr; }
+  }
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 1.08rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow-x: auto;
+  }
+  .formula-caption {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  math {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+    font-size: 1.04em;
+  }
+  .controls-3col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  @media (max-width: 1050px) {
+    .controls-3col { grid-template-columns: 1fr; }
+  }
+  .control-group {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.1rem;
+  }
+  .group-header span.title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+  .slider-label .val {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+  }
+  .ex13-slider { accent-color: var(--accent-3); }
+  .ex14-slider { accent-color: var(--accent-4); }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  button {
+    background: #273549;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.32rem 0.58rem;
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #334155; border-color: var(--accent); }
+  button.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  button.active-green {
+    background: var(--accent-3);
+    color: #0f172a;
+    border-color: var(--accent-3);
+  }
+  button.active-red {
+    background: var(--accent-4);
+    color: #ffffff;
+    border-color: var(--accent-4);
+  }
+  .toggle-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    font-size: 0.84rem;
+  }
+  .toggle-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .toggle-row input[type="checkbox"],
+  .toggle-row input[type="radio"] {
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+  @media (max-width: 1100px) {
+    .metrics-bar { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 600px) {
+    .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+  .metric {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+  }
+  .metric .k {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .metric .v {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .plots-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+  .full-width { grid-column: 1 / -1; }
+  @media (max-width: 920px) {
+    .plots-grid { grid-template-columns: 1fr; }
+  }
+  canvas {
+    width: 100%;
+    height: 300px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+  }
+  #timeCanvas { height: 370px; }
+  #noiseCanvas { height: 270px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.95rem;
+    font-size: 0.81rem;
+    color: var(--muted);
+    margin-top: 0.55rem;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .swatch {
+    width: 13px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .dot-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .noise-array-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.79rem;
+    color: #cbd5e1;
+    max-height: 92px;
+    overflow-y: auto;
+    line-height: 1.45;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 0.48rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+  th:first-child, td:first-child { text-align: center; }
+  th {
+    background: var(--panel-alt);
+    color: var(--accent);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  tr.selected-row {
+    background: rgba(56, 189, 248, 0.14);
+    font-weight: 600;
+  }
+  .table-wrap {
+    max-height: 320px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.1rem;
+  }
+  @media (max-width: 1050px) {
+    .analysis-grid { grid-template-columns: 1fr; }
+  }
+  .math-note {
+    background: var(--panel-alt);
+    border-left: 3px solid var(--accent);
+    padding: 0.85rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.89rem;
+  }
+  .math-note h3 {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .math-note p { margin: 0.4rem 0; color: #cbd5e1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exercises 12*, 13* &amp; 14* — Fourier Partial Sums, A/D Conversion &amp; Additive Uniform Noise</h1>
+  <p>W. A. Woyczyński, <em>A First Course in Statistics for Signal Analysis</em> (3rd ed.), Chapter 1 &bull; Unified Interactive Lab</p>
+</header>
+
+<div class="container">
+
+  <!-- Formulas & Live Summary Metrics -->
+  <div class="card">
+    <h2>Mathematical Models &amp; Live Signal Metrics</h2>
+    <div class="formula-grid">
+      <div class="formula-box">
+        <div class="formula-caption">Exercise 12* — Analog Partial Sum &amp; Limit Signal</div>
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <mrow>
+            <msub><mi>x</mi><mi>M</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo>
+            <mo>=</mo>
+            <mfrac><mi>&pi;</mi><mn>4</mn></mfrac>
+            <mo>+</mo>
+            <munderover><mo>&sum;</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover>
+            <mo>[</mo>
+            <mfrac><mrow><msup><mrow><mo>(</mo><mo>&minus;</mo><mn>1</mn><mo>)</mo></mrow><mi>m</mi></msup><mo>&minus;</mo><mn>1</mn></mrow><mrow><mi>&pi;</mi><msup><mi>m</mi><mn>2</mn></msup></mrow></mfrac>
+            <mi>cos</mi><mo>(</mo><mi>m</mi><mi>t</mi><mo>)</mo>
+            <mo>&minus;</mo>
+            <mfrac><msup><mrow><mo>(</mo><mo>&minus;</mo><mn>1</mn><mo>)</mo></mrow><mi>m</mi></msup><mi>m</mi></mfrac>
+            <mi>sin</mi><mo>(</mo><mi>m</mi><mi>t</mi><mo>)</mo>
+            <mo>]</mo>
+          </mrow>
+        </math>
+      </div>
+      <div class="formula-box">
+        <div class="formula-caption">Exercises 13* &amp; 14* — A/D Formula (1.1.1) + Additive Noise</div>
+        <math xmlns="http://www.w3.org/1998/Math/MathML">
+          <mrow>
+            <msub><mover><mi>x</mi><mo>^</mo></mover><mi>M</mi></msub><mo>[</mo><mi>n</mi><mo>]</mo>
+            <mo>=</mo>
+            <mi>&Delta;</mi>
+            <mo>&lfloor;</mo>
+            <mfrac><mrow><msub><mi>x</mi><mi>M</mi></msub><mo>(</mo><mi>n</mi><msub><mi>T</mi><mi>s</mi></msub><mo>)</mo></mrow><mi>&Delta;</mi></mfrac>
+            <mo>&rfloor;</mo>
+            <mo>,</mo>
+            <mspace width="0.9em"/>
+            <mover><mi>y</mi><mo>~</mo></mover><mo>[</mo><mi>n</mi><mo>]</mo>
+            <mo>=</mo>
+            <msub><mover><mi>x</mi><mo>^</mo></mover><mi>M</mi></msub><mo>[</mo><mi>n</mi><mo>]</mo>
+            <mo>+</mo>
+            <mi>A</mi><mo>&middot;</mo><mi>w</mi><mo>[</mo><mi>n</mi><mo>]</mo>
+          </mrow>
+        </math>
+      </div>
+    </div>
+
+    <div class="metrics-bar">
+      <div class="metric">
+        <div class="k">Ex. 12: Analog Power P(x<sub>M</sub>)</div>
+        <div class="v" id="mPower" style="color: var(--accent);">1.594726</div>
+      </div>
+      <div class="metric">
+        <div class="k">Ex. 13: Samples N<sub>s</sub> on (&minus;2&pi;, 2&pi;)</div>
+        <div class="v" id="mSamples" style="color: var(--accent-3);">41 samples</div>
+      </div>
+      <div class="metric">
+        <div class="k">Ex. 13: Quantization Step &Delta;</div>
+        <div class="v" id="mDelta" style="color: var(--accent-3);">0.2500 (4 bits)</div>
+      </div>
+      <div class="metric">
+        <div class="k">Ex. 13: Quantization MSE</div>
+        <div class="v" id="mQuantMSE" style="color: var(--accent-2);">0.01542</div>
+      </div>
+      <div class="metric">
+        <div class="k">Ex. 14: Noise Mean &amp; Amp A</div>
+        <div class="v" id="mNoiseInfo" style="color: var(--accent-4);">[0, 1] &bull; A = 0.50</div>
+      </div>
+      <div class="metric">
+        <div class="k">Ex. 14: Empirical SNR (dB)</div>
+        <div class="v" id="mSNR" style="color: var(--accent-5);">12.84 dB</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three-Column Unified Control Deck -->
+  <div class="card">
+    <h2>Interactive Experimental Controls</h2>
+    <div class="controls-3col">
+
+      <!-- Column 1: Exercise 12 Controls -->
+      <div class="control-group">
+        <div class="group-header">
+          <span class="title">1. Analog Signal &amp; Spectrum</span>
+          <span class="badge">Ex. 12*</span>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Harmonic Truncation Order <i>M</i></span>
+            <span class="val" id="mVal">9</span>
+          </div>
+          <input type="range" id="mSlider" min="0" max="60" value="9" step="1" />
+        </div>
+
+        <div class="btn-row" id="mPresetBtns">
+          <button data-m="0">M=0</button>
+          <button data-m="1">M=1</button>
+          <button data-m="2">M=2</button>
+          <button data-m="3">M=3</button>
+          <button data-m="5">M=5</button>
+          <button data-m="9" class="active">M=9</button>
+          <button data-m="30">M=30</button>
+          <button id="playBtn" style="margin-left:auto; border-color: var(--accent); color: var(--accent);">&#9654; 0&rarr;9</button>
+        </div>
+
+        <div class="toggle-row" style="margin-top:0.25rem;">
+          <label><input type="checkbox" id="showAnalog" checked /> <span>Show continuous signal <i>x<sub>M</sub></i>(<i>t</i>)</span></label>
+          <label><input type="checkbox" id="showLimit" /> <span>Overlay limit signal <i>x</i><sub>&infin;</sub>(<i>t</i>) = max(0, <i>t</i>)</span></label>
+          <label><input type="checkbox" id="showGibbs" /> <span>Annotate Gibbs peak overshoot</span></label>
+        </div>
+      </div>
+
+      <!-- Column 2: Exercise 13 Controls -->
+      <div class="control-group">
+        <div class="group-header">
+          <span class="title">2. A/D Conversion (Eq. 1.1.1)</span>
+          <span class="badge ex13">Ex. 13*</span>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Sampling Period <i>T<sub>s</sub></i></span>
+            <span class="val" id="tsVal" style="color: var(--accent-3);">&pi;/10 &approx; 0.3142</span>
+          </div>
+          <!-- Index into clean fractions of pi for crisp teaching presets + fine steps -->
+          <input type="range" class="ex13-slider" id="tsSlider" min="0" max="11" value="6" step="1" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Amplitude Resolution <i>b</i> bits (&Delta; = 4 / 2<sup><i>b</i></sup>)</span>
+            <span class="val" id="resVal" style="color: var(--accent-3);">4 bits (&Delta; = 0.2500)</span>
+          </div>
+          <input type="range" class="ex13-slider" id="resSlider" min="1" max="8" value="4" step="1" />
+        </div>
+
+        <div class="toggle-row">
+          <label><input type="checkbox" id="showSampledExact" /> <span>Show unquantized samples <i>x<sub>M</sub></i>(<i>nT<sub>s</sub></i>)</span></label>
+          <label><input type="checkbox" id="showDigitized" checked /> <span>Show digitized signal <i>x&#770;<sub>M</sub></i>[<i>n</i>] (Eq. 1.1.1)</span></label>
+          <label><input type="checkbox" id="showQuantGrid" checked /> <span>Show quantization levels (<i>k</i>&Delta;) &amp; ZOH steps</span></label>
+        </div>
+      </div>
+
+      <!-- Column 3: Exercise 14 Controls -->
+      <div class="control-group">
+        <div class="group-header">
+          <span class="title">3. Discrete Random Noise</span>
+          <span class="badge ex14">Ex. 14*</span>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Random String Length <i>L</i> (repeats cyclically if <i>N<sub>s</sub></i> &gt; <i>L</i>)</span>
+            <span class="val" id="lenVal" style="color: var(--accent-4);">20</span>
+          </div>
+          <input type="range" class="ex14-slider" id="lenSlider" min="5" max="200" value="20" step="1" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label">
+            <span>Noise Amplitude Scale <i>A</i></span>
+            <span class="val" id="ampVal" style="color: var(--accent-4);">0.50</span>
+          </div>
+          <input type="range" class="ex14-slider" id="ampSlider" min="0" max="2.0" value="0.50" step="0.05" />
+        </div>
+
+        <div class="toggle-row">
+          <label><input type="checkbox" id="showNoisy" checked /> <span>Show noisy digitized signal <i>y&#771;</i>[<i>n</i>] = <i>x&#770;<sub>M</sub></i>[<i>n</i>] + <i>Aw</i>[<i>n</i>]</span></label>
+          <label><input type="checkbox" id="centerNoise" /> <span>Center noise around zero: <i>w</i>[<i>n</i>] &isin; [&minus;0.5, 0.5]</span></label>
+        </div>
+
+        <div class="btn-row">
+          <button id="bookNoiseBtn" class="active-red" title="Use the exact 20 Mathematica Random[] numbers printed in Exercise 14">Book 20-Sample Seed</button>
+          <button id="newNoiseBtn">Generate New Uniform String</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Main Time-Domain Canvas -->
+  <div class="card">
+    <h2>
+      <span>Time-Domain View on (&minus;2&pi;, 2&pi;): Analog <i>x<sub>M</sub></i>(<i>t</i>), Digitized <i>x&#770;<sub>M</sub></i>[<i>n</i>] &amp; Noisy <i>y&#771;</i>[<i>n</i>]</span>
+      <span id="plotSubtitle" style="font-size:0.82rem; color: var(--muted); font-weight:400;">M = 9, T_s = π/10, Δ = 0.25, Noise = [0,1] (L=20, A=0.50)</span>
+    </h2>
+    <canvas id="timeCanvas"></canvas>
+    <div class="legend">
+      <span><i class="swatch" style="background:#38bdf8;"></i> Analog <i>x<sub>M</sub></i>(<i>t</i>)</span>
+      <span><i class="swatch" style="background:#f59e0b; border-top: 2px dashed #f59e0b; height:0;"></i> Limit <i>x</i><sub>&infin;</sub>(<i>t</i>)</span>
+      <span><i class="dot-swatch" style="background:#94a3b8;"></i> Exact samples <i>x<sub>M</sub></i>(<i>nT<sub>s</sub></i>)</span>
+      <span><i class="dot-swatch" style="background:#10b981;"></i> Digitized <i>x&#770;<sub>M</sub></i>[<i>n</i>] (Eq. 1.1.1)</span>
+      <span><i class="dot-swatch" style="background:#f43f5e;"></i> Noisy digitized <i>y&#771;</i>[<i>n</i>] (Ex. 14*)</span>
+    </div>
+  </div>
+
+  <!-- Secondary Plots: Noise Sequence + Frequency Domain -->
+  <div class="plots-grid">
+    <!-- Exercise 14 Noise Sequence & Active String -->
+    <div class="card">
+      <h2>
+        <span>Exercise 14*: Discrete Noise Sequence <i>A &middot; w</i>[<i>n</i>]</span>
+        <span id="noiseModeBadge" style="font-size:0.8rem; color: var(--accent-4); font-weight:600;">Uncentered: Uniform on [0, A]</span>
+      </h2>
+      <canvas id="noiseCanvas"></canvas>
+      <div style="margin-top:0.65rem;">
+        <div style="font-size:0.78rem; color: var(--muted); margin-bottom:0.3rem;">Active base random string <i>u</i>[0 &hellip; <i>L</i>&minus;1] &isin; [0, 1] (cycled if <i>N<sub>s</sub></i> &gt; <i>L</i>):</div>
+        <div class="noise-array-box" id="noiseStringBox"></div>
+      </div>
+    </div>
+
+    <!-- Exercise 12 Frequency-Domain Power Distribution -->
+    <div class="card">
+      <h2>
+        <span>Exercise 12*: Power Distribution Over Frequencies</span>
+        <span style="font-size:0.8rem; color: var(--muted); font-weight:400;">Two-sided |<i>X<sub>k</sub></i>|<sup>2</sup> &amp; Cumulative Power</span>
+      </h2>
+      <canvas id="powCanvas"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#f59e0b;"></i> Spectral power |<i>X<sub>k</sub></i>|<sup>2</sup></span>
+        <span><i class="swatch" style="background:#a855f7;"></i> Cumulative power (&rarr; &pi;&sup2;/6)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytical Summary Table for M = 0..9 -->
+  <div class="card">
+    <h2>
+      <span>Exercise 12*: Exact Analytical Table for <i>M</i> = 0, 1, &dots;, 9 (Click any row to load <i>M</i>)</span>
+      <span style="font-size:0.82rem; color: var(--muted); font-weight:400;">Limiting power <i>P</i>(<i>x</i><sub>&infin;</sub>) = &pi;&sup2;/6 &approx; 1.644934</span>
+    </h2>
+    <div class="table-wrap">
+      <table id="summaryTable">
+        <thead>
+          <tr>
+            <th><i>M</i></th>
+            <th>Cosine coeff. <i>a<sub>M</sub></i></th>
+            <th>Sine coeff. <i>b<sub>M</sub></i></th>
+            <th>Harmonic power <i>P<sub>M</sub></i></th>
+            <th>Total power <i>P</i>(<i>x<sub>M</sub></i>)</th>
+            <th>% of &pi;&sup2;/6</th>
+            <th>Digitized MSE (current <i>T<sub>s</sub></i>, &Delta;)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pedagogical & Mathematical Notes -->
+  <div class="card">
+    <h2>Experimental Observations Across Exercises 12*, 13* &amp; 14*</h2>
+    <div class="analysis-grid">
+      <div class="math-note">
+        <h3>Exercise 12*: Fourier Series &amp; Limit Signal</h3>
+        <p>Odd cosine terms decay as <i>O</i>(<i>m</i><sup>&minus;2</sup>) while even cosine terms vanish; sine terms decay as <i>O</i>(<i>m</i><sup>&minus;1</sup>). As <i>M</i> &rarr; &infin;, <i>x<sub>M</sub></i>(<i>t</i>) converges to the 2&pi;-periodic half-wave ramp <strong><i>x</i><sub>&infin;</sub>(<i>t</i>) = max(0, <i>t</i>)</strong> on (&minus;&pi;, &pi;), exhibiting an &approx; 8.95% Gibbs overshoot near <i>t</i> = &plusmn;&pi;.</p>
+      </div>
+      <div class="math-note" style="border-left-color: var(--accent-3);">
+        <h3>Exercise 13*: Sampling &amp; Quantization (Eq. 1.1.1)</h3>
+        <p>Formula (1.1.1) maps continuous values to discrete levels via floor truncation: <i>x&#770;<sub>M</sub></i>[<i>n</i>] = &Delta;&lfloor;<i>x<sub>M</sub></i>(<i>nT<sub>s</sub></i>)/&Delta;&rfloor;. Notice two distinct effects: coarse <i>T<sub>s</sub></i> misses high-frequency Gibbs ripples (aliasing/undersampling when <i>T<sub>s</sub></i> &gt; &pi;/<i>M</i>), while coarse resolution (small <i>b</i>, large &Delta;) introduces a downward DC bias of &approx; &minus;&Delta;/2 because floor rounding always rounds down.</p>
+      </div>
+      <div class="math-note" style="border-left-color: var(--accent-4);">
+        <h3>Exercise 14*: Uncentered vs. Zero-Centered Noise</h3>
+        <p>Adding uncentered <i>w</i>[<i>n</i>] = <i>u</i>[<i>n</i>] &isin; [0, 1] shifts the signal upward by an average DC offset of <strong>+<i>A</i>/2</strong> (notice how on flat zero segments like (&minus;&pi;, 0), noisy samples sit strictly above 0). Toggling <strong>Center noise around zero</strong> replaces <i>u</i>[<i>n</i>] with <i>u</i>[<i>n</i>] &minus; 0.5 &isin; [&minus;0.5, 0.5], removing the DC bias and cutting noise power by a factor of 4 (from <i>A</i><sup>2</sup>/3 to <i>A</i><sup>2</sup>/12, a +6.02 dB SNR gain).</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PI = Math.PI;
+
+// Exact 20 random numbers printed in Exercise 14* (Mathematica Table[Random[], {20}])
+const BOOK_RANDOM_20 = [
+  0.175245, 0.552172, 0.471142, 0.910891, 0.219577,
+  0.198173, 0.667358, 0.226071, 0.151935, 0.420480,
+  0.264864, 0.330096, 0.346093, 0.673217, 0.409135,
+  0.265374, 0.732021, 0.887106, 0.697428, 0.772300
+];
+
+// Clean sampling period presets (multiples/fractions of pi)
+const TS_PRESETS = [
+  { val: PI / 40, label: "π/40 ≈ 0.0785" },
+  { val: PI / 30, label: "π/30 ≈ 0.1047" },
+  { val: PI / 24, label: "π/24 ≈ 0.1309" },
+  { val: PI / 20, label: "π/20 ≈ 0.1571" },
+  { val: PI / 16, label: "π/16 ≈ 0.1963" },
+  { val: PI / 12, label: "π/12 ≈ 0.2618" },
+  { val: PI / 10, label: "π/10 ≈ 0.3142" },
+  { val: PI / 8,  label: "π/8 ≈ 0.3927" },
+  { val: PI / 6,  label: "π/6 ≈ 0.5236" },
+  { val: PI / 5,  label: "π/5 ≈ 0.6283" },
+  { val: PI / 4,  label: "π/4 ≈ 0.7854" },
+  { val: PI / 3,  label: "π/3 ≈ 1.0472" }
+];
+
+// State
+let currentM = 9;
+let tsIndex = 6;       // pi/10
+let resBits = 4;       // Delta = 4 / 2^4 = 0.25
+let noiseLen = 20;
+let noiseAmp = 0.50;
+let useBookSeed = true;
+let customRandomPool = Array.from({ length: 200 }, () => Number(Math.random().toFixed(6)));
+let animTimer = null;
+
+// Fourier series functions (Exercise 12)
+function a_m(m) {
+  if (m === 0) return PI / 4;
+  return (m % 2 === 1) ? (-2 / (PI * m * m)) : 0;
+}
+
+function b_m(m) {
+  if (m === 0) return 0;
+  return ((m % 2 === 1) ? 1 : -1) / m;
+}
+
+function X_k(k) {
+  if (k === 0) return { re: PI / 4, im: 0 };
+  const m = Math.abs(k);
+  const am = a_m(m);
+  const bm = b_m(m);
+  return {
+    re: 0.5 * am,
+    im: (k > 0 ? -0.5 * bm : 0.5 * bm)
+  };
+}
+
+function harmonicPower(m) {
+  if (m === 0) return (PI / 4) ** 2;
+  const am = a_m(m);
+  const bm = b_m(m);
+  return 0.5 * (am * am + bm * bm);
+}
+
+function totalPower(M) {
+  let p = 0;
+  for (let m = 0; m <= M; m++) p += harmonicPower(m);
+  return p;
+}
+
+function evalPartialSum(t, M) {
+  let s = PI / 4;
+  for (let m = 1; m <= M; m++) {
+    const am = a_m(m);
+    const bm = b_m(m);
+    if (am !== 0) s += am * Math.cos(m * t);
+    s += bm * Math.sin(m * t);
+  }
+  return s;
+}
+
+function evalLimitSignal(t) {
+  let u = ((t + PI) % (2 * PI));
+  if (u < 0) u += 2 * PI;
+  u -= PI;
+  if (Math.abs(Math.abs(u) - PI) < 1e-12) return PI / 2;
+  return u > 0 ? u : 0;
+}
+
+// Exercise 13: Formula (1.1.1) quantization: Delta * floor(x / Delta)
+function quantize(val, delta) {
+  return delta * Math.floor((val + 1e-12) / delta);
+}
+
+function getDelta() {
+  // Dynamic range [0, 4] divided into 2^b levels -> Delta = 4 / 2^b
+  return 4.0 / Math.pow(2, resBits);
+}
+
+// Exercise 14: Base uniform string u[0..L-1] in [0, 1]
+function getBaseNoiseString() {
+  const arr = [];
+  for (let i = 0; i < noiseLen; i++) {
+    if (useBookSeed && i < BOOK_RANDOM_20.length) {
+      arr.push(BOOK_RANDOM_20[i]);
+    } else {
+      arr.push(customRandomPool[i % customRandomPool.length]);
+    }
+  }
+  return arr;
+}
+
+// Generate sample points on (-2*pi, 2*pi) aligned symmetrically around t = 0
+function generateSamples(M, Ts, delta) {
+  const centered = document.getElementById("centerNoise").checked;
+  const baseStr = getBaseNoiseString();
+  const nMax = Math.floor((2 * PI - 1e-9) / Ts);
+  const samples = [];
+  let idx = 0;
+  for (let n = -nMax; n <= nMax; n++) {
+    const t = n * Ts;
+    const exact = evalPartialSum(t, M);
+    const digitized = quantize(exact, delta);
+    const u = baseStr[idx % baseStr.length];
+    const w = centered ? (u - 0.5) : u;
+    const noisy = digitized + noiseAmp * w;
+    samples.push({ idx, n, t, exact, digitized, u, w, noisy });
+    idx++;
+  }
+  return samples;
+}
+
+const LIMIT_POWER = (PI * PI) / 6;
+
+function rebuildTable() {
+  const tbody = document.querySelector("#summaryTable tbody");
+  tbody.innerHTML = "";
+  const Ts = TS_PRESETS[tsIndex].val;
+  const delta = getDelta();
+
+  for (let M = 0; M <= 9; M++) {
+    const tr = document.createElement("tr");
+    tr.dataset.m = M;
+    if (M === currentM) tr.classList.add("selected-row");
+
+    const am = a_m(M);
+    const bm = b_m(M);
+    const pm = harmonicPower(M);
+    const tot = totalPower(M);
+    const pct = (100 * tot) / LIMIT_POWER;
+
+    const samps = generateSamples(M, Ts, delta);
+    const mse = samps.reduce((acc, s) => acc + (s.exact - s.digitized) ** 2, 0) / samps.length;
+
+    const amStr = M === 0 ? "π/4 (0.78540)" : (M % 2 === 1 ? `-2/(π·${M}²) (${am.toFixed(5)})` : "0");
+    const bmStr = M === 0 ? "0" : `${M % 2 === 1 ? "+" : "-"}1/${M} (${bm.toFixed(5)})`;
+
+    tr.innerHTML = `
+      <td>${M}</td>
+      <td>${amStr}</td>
+      <td>${bmStr}</td>
+      <td>${pm.toFixed(6)}</td>
+      <td>${tot.toFixed(6)}</td>
+      <td>${pct.toFixed(3)}%</td>
+      <td>${mse.toFixed(6)}</td>
+    `;
+    tr.addEventListener("click", () => {
+      currentM = M;
+      updateAll();
+    });
+    tbody.appendChild(tr);
+  }
+}
+
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawTimeDomain(samples) {
+  const canvas = document.getElementById("timeCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 54, r: 22, t: 22, b: 36 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const tMin = -2 * PI, tMax = 2 * PI;
+  const yMin = -1.1, yMax = 4.35;
+
+  const xOf = t => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+  const yOf = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+  const delta = getDelta();
+  const Ts = TS_PRESETS[tsIndex].val;
+
+  // Quantization horizontal grid lines (Exercise 13)
+  if (document.getElementById("showQuantGrid").checked && delta >= 0.0625) {
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.13)";
+    ctx.lineWidth = 1;
+    const qStart = Math.ceil(yMin / delta) * delta;
+    for (let q = qStart; q <= yMax; q += delta) {
+      const py = yOf(q);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, py);
+      ctx.lineTo(w - pad.r, py);
+      ctx.stroke();
+    }
+  }
+
+  // Reference Y grid & labels
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+
+  const yTicks = [-1, 0, PI / 4, PI / 2, PI, 4];
+  const yLabels = ["-1", "0", "π/4", "π/2", "π", "4"];
+  yTicks.forEach((yv, idx) => {
+    const py = yOf(yv);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, py);
+    ctx.lineTo(w - pad.r, py);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(yLabels[idx], pad.l - 8, py);
+  });
+
+  // T grid & labels
+  const tTicks = [-2 * PI, -1.5 * PI, -PI, -0.5 * PI, 0, 0.5 * PI, PI, 1.5 * PI, 2 * PI];
+  const tLabels = ["-2π", "-3π/2", "-π", "-π/2", "0", "π/2", "π", "3π/2", "2π"];
+  tTicks.forEach((tv, idx) => {
+    const px = xOf(tv);
+    ctx.beginPath();
+    ctx.moveTo(px, pad.t);
+    ctx.lineTo(px, h - pad.b);
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(tLabels[idx], px, h - pad.b + 8);
+  });
+
+  // Main Axes
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, yOf(0));
+  ctx.lineTo(w - pad.r, yOf(0));
+  ctx.moveTo(xOf(0), pad.t);
+  ctx.lineTo(xOf(0), h - pad.b);
+  ctx.stroke();
+
+  // Limit signal x_inf(t)
+  if (document.getElementById("showLimit").checked) {
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    const segments = [
+      [-2 * PI, -PI - 1e-4],
+      [-PI + 1e-4, PI - 1e-4],
+      [PI + 1e-4, 2 * PI]
+    ];
+    segments.forEach(([a, b]) => {
+      ctx.beginPath();
+      const steps = 250;
+      for (let i = 0; i <= steps; i++) {
+        const t = a + ((b - a) * i) / steps;
+        const y = evalLimitSignal(t);
+        if (i === 0) ctx.moveTo(xOf(t), yOf(y));
+        else ctx.lineTo(xOf(t), yOf(y));
+      }
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  // Analog partial sum x_M(t)
+  let peakT = -PI, peakY = -Infinity;
+  const N = 1600;
+  for (let i = 0; i <= N; i++) {
+    const t = tMin + ((tMax - tMin) * i) / N;
+    const y = evalPartialSum(t, currentM);
+    if (t > -1.3 * PI && t < -0.7 * PI && y > peakY) {
+      peakY = y;
+      peakT = t;
+    }
+  }
+
+  if (document.getElementById("showAnalog").checked) {
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const t = tMin + ((tMax - tMin) * i) / N;
+      const y = evalPartialSum(t, currentM);
+      if (i === 0) ctx.moveTo(xOf(t), yOf(y));
+      else ctx.lineTo(xOf(t), yOf(y));
+    }
+    ctx.stroke();
+  }
+
+  // Exercise 13: Digitized signal (Zero-order hold staircase + sample markers)
+  if (document.getElementById("showDigitized").checked && samples.length > 0) {
+    if (document.getElementById("showQuantGrid").checked) {
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      samples.forEach((s, i) => {
+        const x0 = xOf(Math.max(tMin, s.t - 0.5 * Ts));
+        const x1 = xOf(Math.min(tMax, s.t + 0.5 * Ts));
+        const py = yOf(s.digitized);
+        if (i === 0) ctx.moveTo(x0, py);
+        else ctx.lineTo(x0, py);
+        ctx.lineTo(x1, py);
+      });
+      ctx.stroke();
+    }
+
+    // Stems & dots for digitized samples
+    samples.forEach(s => {
+      const px = xOf(s.t);
+      const py = yOf(s.digitized);
+      ctx.strokeStyle = "rgba(16, 185, 129, 0.35)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(px, yOf(0));
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.arc(px, py, samples.length > 100 ? 2.3 : 3.4, 0, 2 * PI);
+      ctx.fill();
+    });
+  }
+
+  // Unquantized discrete samples x_M(n T_s)
+  if (document.getElementById("showSampledExact").checked) {
+    samples.forEach(s => {
+      const px = xOf(s.t);
+      const py = yOf(s.exact);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(px, py, samples.length > 100 ? 2.4 : 3.6, 0, 2 * PI);
+      ctx.stroke();
+    });
+  }
+
+  // Exercise 14: Noisy digitized signal y_tilde[n]
+  if (document.getElementById("showNoisy").checked && samples.length > 0) {
+    ctx.strokeStyle = "rgba(244, 63, 94, 0.65)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    samples.forEach((s, i) => {
+      const px = xOf(s.t);
+      const py = yOf(s.noisy);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+
+    samples.forEach(s => {
+      const px = xOf(s.t);
+      const py = yOf(s.noisy);
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(px, py, samples.length > 100 ? 2.3 : 3.4, 0, 2 * PI);
+      ctx.fill();
+    });
+  }
+
+  // Gibbs overshoot annotation
+  if (document.getElementById("showGibbs").checked && currentM >= 1) {
+    const gx = xOf(peakT);
+    const gy = yOf(peakY);
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(gx, gy, 4.5, 0, 2 * PI);
+    ctx.fill();
+
+    const overshootPct = ((peakY - PI) / PI) * 100;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(`Gibbs Peak = ${peakY.toFixed(3)} (+${overshootPct.toFixed(1)}% of π)`, gx + 8, gy - 2);
+  }
+}
+
+function drawNoisePlot(samples) {
+  const canvas = document.getElementById("noiseCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 48, r: 18, t: 18, b: 32 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const centered = document.getElementById("centerNoise").checked;
+  const maxAbs = Math.max(0.5, noiseAmp * (centered ? 0.65 : 1.15));
+  const yMin = centered ? -maxAbs : -0.15 * maxAbs;
+  const yMax = maxAbs;
+
+  const nCount = Math.max(1, samples.length - 1);
+  const xOf = idx => pad.l + (idx / nCount) * pw;
+  const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+  // Grid
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+
+  const yTicks = centered
+    ? [-0.5 * noiseAmp, 0, 0.5 * noiseAmp]
+    : [0, 0.5 * noiseAmp, noiseAmp];
+
+  yTicks.forEach(yv => {
+    const py = yOf(yv);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, py);
+    ctx.lineTo(w - pad.r, py);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(yv.toFixed(2), pad.l - 6, py);
+  });
+
+  // Zero line
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, yOf(0));
+  ctx.lineTo(w - pad.r, yOf(0));
+  ctx.stroke();
+
+  // Theoretical mean line
+  const theoMean = centered ? 0 : 0.5 * noiseAmp;
+  ctx.strokeStyle = "#f59e0b";
+  ctx.setLineDash([5, 4]);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, yOf(theoMean));
+  ctx.lineTo(w - pad.r, yOf(theoMean));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Stems for A * w[n]
+  samples.forEach((s, idx) => {
+    const px = xOf(idx);
+    const val = noiseAmp * s.w;
+    const py = yOf(val);
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = samples.length > 80 ? 1.2 : 2.0;
+    ctx.beginPath();
+    ctx.moveTo(px, yOf(0));
+    ctx.lineTo(px, py);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath();
+    ctx.arc(px, py, samples.length > 80 ? 2.0 : 3.1, 0, 2 * PI);
+    ctx.fill();
+  });
+
+  // X-axis sample index ticks
+  const step = Math.max(1, Math.ceil(samples.length / 10));
+  for (let i = 0; i < samples.length; i += step) {
+    const px = xOf(i);
+    ctx.fillStyle = "#94a3b8";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(`n=${samples[i].n}`, px, h - pad.b + 7);
+  }
+}
+
+function drawPowerSpectrum() {
+  const canvas = document.getElementById("powCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const kMax = Math.max(9, currentM);
+  const kMin = -kMax;
+
+  const items = [];
+  let run = 0;
+  for (let k = kMin; k <= kMax; k++) {
+    const active = Math.abs(k) <= currentM;
+    const c = X_k(k);
+    const pow = active ? (c.re * c.re + c.im * c.im) : 0;
+    if (active) run += pow;
+    items.push({ k, pow, cumP: active ? run : null, active });
+  }
+
+  const pad = { l: 48, r: 18, t: 18, b: 32 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const span = Math.max(1, kMax - kMin);
+  const xOf = k => pad.l + ((k - kMin) / span) * pw;
+  const maxY = 1.8;
+  const yOf = v => pad.t + ((maxY - v) / maxY) * ph;
+
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxY * i) / 4;
+    const py = yOf(v);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, py);
+    ctx.lineTo(w - pad.r, py);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(v.toFixed(2), pad.l - 6, py);
+  }
+
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, yOf(0));
+  ctx.lineTo(w - pad.r, yOf(0));
+  ctx.stroke();
+
+  const step = kMax - kMin <= 20 ? 1 : (kMax - kMin <= 50 ? 5 : 10);
+  for (let k = kMin; k <= kMax; k++) {
+    if (k % step === 0) {
+      const px = xOf(k);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(k.toString(), px, h - pad.b + 7);
+    }
+  }
+
+  // Cumulative curve
+  ctx.strokeStyle = "#a855f7";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  let started = false;
+  items.forEach(it => {
+    if (it.cumP !== null) {
+      const px = xOf(it.k);
+      const py = yOf(it.cumP);
+      if (!started) { ctx.moveTo(px, py); started = true; }
+      else ctx.lineTo(px, py);
+    }
+  });
+  ctx.stroke();
+
+  // Stems
+  items.forEach(it => {
+    if (!it.active) return;
+    const px = xOf(it.k);
+    const py = yOf(it.pow);
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = kMax - kMin <= 25 ? 2.3 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(px, yOf(0));
+    ctx.lineTo(px, py);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(px, py, kMax - kMin <= 25 ? 3.3 : 2.1, 0, 2 * PI);
+    ctx.fill();
+  });
+}
+
+function updateAll() {
+  // Sync controls
+  document.getElementById("mSlider").value = currentM;
+  document.getElementById("mVal").textContent = currentM;
+  document.getElementById("tsSlider").value = tsIndex;
+  document.getElementById("tsVal").textContent = TS_PRESETS[tsIndex].label;
+  document.getElementById("resSlider").value = resBits;
+
+  const delta = getDelta();
+  document.getElementById("resVal").textContent = `${resBits} bit${resBits > 1 ? "s" : ""} (Δ = ${delta.toFixed(4)})`;
+
+  document.getElementById("lenSlider").value = noiseLen;
+  document.getElementById("lenVal").textContent = noiseLen;
+  document.getElementById("ampSlider").value = noiseAmp.toFixed(2);
+  document.getElementById("ampVal").textContent = noiseAmp.toFixed(2);
+
+  document.querySelectorAll("#mPresetBtns button[data-m]").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.m) === currentM);
+  });
+
+  const Ts = TS_PRESETS[tsIndex].val;
+  const samples = generateSamples(currentM, Ts, delta);
+  const centered = document.getElementById("centerNoise").checked;
+
+  // Compute live metrics
+  const pAnalog = totalPower(currentM);
+  const pctAnalog = (100 * pAnalog) / LIMIT_POWER;
+  const quantMSE = samples.reduce((acc, s) => acc + (s.exact - s.digitized) ** 2, 0) / samples.length;
+  const sigPowDig = samples.reduce((acc, s) => acc + s.digitized ** 2, 0) / samples.length;
+  const noisePowEmp = samples.reduce((acc, s) => acc + (noiseAmp * s.w) ** 2, 0) / samples.length;
+  const snrStr = noisePowEmp > 1e-12
+    ? `${(10 * Math.log10(sigPowDig / noisePowEmp)).toFixed(2)} dB`
+    : "∞ dB (A = 0)";
+
+  document.getElementById("mPower").textContent = `${pAnalog.toFixed(5)} (${pctAnalog.toFixed(1)}%)`;
+  document.getElementById("mSamples").textContent = `${samples.length} samples`;
+  document.getElementById("mDelta").textContent = `${delta.toFixed(4)} (${resBits} bits)`;
+  document.getElementById("mQuantMSE").textContent = quantMSE.toFixed(6);
+  document.getElementById("mNoiseInfo").textContent = `${centered ? "[-0.5, 0.5]" : "[0, 1]"} • A = ${noiseAmp.toFixed(2)}`;
+  document.getElementById("mSNR").textContent = snrStr;
+
+  document.getElementById("noiseModeBadge").textContent = centered
+    ? `Zero-Centered: Uniform on [-${(0.5 * noiseAmp).toFixed(2)}, +${(0.5 * noiseAmp).toFixed(2)}]`
+    : `Uncentered: Uniform on [0, ${noiseAmp.toFixed(2)}]`;
+
+  document.getElementById("plotSubtitle").textContent =
+    `M = ${currentM} | Ts = ${TS_PRESETS[tsIndex].label} | Δ = ${delta.toFixed(4)} | Noise = ${centered ? "[-0.5, 0.5]" : "[0, 1]"} (L = ${noiseLen}, A = ${noiseAmp.toFixed(2)})`;
+
+  // Display active base random string
+  const baseStr = getBaseNoiseString();
+  document.getElementById("noiseStringBox").textContent =
+    "{" + baseStr.map(v => v.toFixed(6)).join(", ") + "}";
+
+  rebuildTable();
+  drawTimeDomain(samples);
+  drawNoisePlot(samples);
+  drawPowerSpectrum();
+}
+
+// Event listeners
+document.getElementById("mSlider").addEventListener("input", e => {
+  currentM = Number(e.target.value);
+  updateAll();
+});
+
+document.querySelectorAll("#mPresetBtns button[data-m]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentM = Number(btn.dataset.m);
+    updateAll();
+  });
+});
+
+document.getElementById("tsSlider").addEventListener("input", e => {
+  tsIndex = Number(e.target.value);
+  updateAll();
+});
+
+document.getElementById("resSlider").addEventListener("input", e => {
+  resBits = Number(e.target.value);
+  updateAll();
+});
+
+document.getElementById("lenSlider").addEventListener("input", e => {
+  noiseLen = Number(e.target.value);
+  updateAll();
+});
+
+document.getElementById("ampSlider").addEventListener("input", e => {
+  noiseAmp = Number(e.target.value);
+  updateAll();
+});
+
+["showAnalog", "showLimit", "showGibbs", "showSampledExact", "showDigitized", "showQuantGrid", "showNoisy", "centerNoise"].forEach(id => {
+  document.getElementById(id).addEventListener("change", updateAll);
+});
+
+document.getElementById("bookNoiseBtn").addEventListener("click", function () {
+  useBookSeed = true;
+  noiseLen = 20;
+  this.classList.add("active-red");
+  document.getElementById("newNoiseBtn").classList.remove("active-red");
+  updateAll();
+});
+
+document.getElementById("newNoiseBtn").addEventListener("click", function () {
+  useBookSeed = false;
+  customRandomPool = Array.from({ length: 200 }, () => Number(Math.random().toFixed(6)));
+  this.classList.add("active-red");
+  document.getElementById("bookNoiseBtn").classList.remove("active-red");
+  updateAll();
+});
+
+document.getElementById("playBtn").addEventListener("click", function () {
+  if (animTimer) {
+    clearInterval(animTimer);
+    animTimer = null;
+    this.innerHTML = "&#9654; 0&rarr;9";
+    return;
+  }
+  currentM = 0;
+  updateAll();
+  this.innerHTML = "&#9632; Stop";
+  animTimer = setInterval(() => {
+    currentM++;
+    if (currentM > 9) {
+      clearInterval(animTimer);
+      animTimer = null;
+      document.getElementById("playBtn").innerHTML = "&#9654; 0&rarr;9";
+      return;
+    }
+    updateAll();
+  }, 650);
+});
+
+window.addEventListener("resize", updateAll);
+updateAll();
+</script>
+</body>
+</html>

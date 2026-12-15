@@ -13,4 +13,4 @@ format:
 ---
 
 + [Notes for the chapters, pdf file](./StatisticsForSignalAnalysis-notes.pdf)
-+ [Webapp for Ch01, exercises 12 and 13 (created with Google Gemini)](./webapps/Ch01_problem12_fourier_explorer.html)
++ [Webapp for Ch01, exercises 12 and 13 (created with Google Gemini)](./webapps/Ch01_exercises12_13_14_signal_lab.html)

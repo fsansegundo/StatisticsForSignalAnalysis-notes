@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Problem 12* — Fourier Partial Sums, Power Spectrum &amp; Gibbs Phenomenon</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #f59e0b;
+    --accent-3: #10b981;
+    --accent-4: #f43f5e;
+    --code-bg: #0b1120;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+  }
+  header h1 {
+    margin: 0 0 0.35rem 0;
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.4rem;
+  }
+  .card h2 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1.08rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .formula-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+    font-size: 1.18rem;
+    text-align: center;
+    overflow-x: auto;
+  }
+  math {
+    font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+    font-size: 1.05em;
+  }
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  @media (max-width: 960px) {
+    .controls-grid { grid-template-columns: 1fr; }
+  }
+  .control-group {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+  }
+  .control-group > .group-title {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.55rem;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+  }
+  button {
+    background: #273549;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { background: #334155; border-color: var(--accent); }
+  button.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .toggle-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+  }
+  .toggle-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .toggle-row input[type="checkbox"],
+  .toggle-row input[type="radio"] {
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .plots-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .full-width { grid-column: 1 / -1; }
+  @media (max-width: 900px) {
+    .plots-grid { grid-template-columns: 1fr; }
+  }
+  canvas {
+    width: 100%;
+    height: 310px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+  }
+  #timeCanvas { height: 350px; }
+  .metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.8rem;
+    margin-top: 0.9rem;
+  }
+  @media (max-width: 800px) {
+    .metrics-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+  .metric {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+  }
+  .metric .k {
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .metric .v {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+  th:first-child, td:first-child { text-align: center; }
+  th {
+    background: var(--panel-alt);
+    color: var(--accent);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  tr.selected-row {
+    background: rgba(56, 189, 248, 0.14);
+    font-weight: 600;
+  }
+  .table-wrap {
+    max-height: 340px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 900px) {
+    .analysis-grid { grid-template-columns: 1fr; }
+  }
+  .math-note {
+    background: var(--panel-alt);
+    border-left: 3px solid var(--accent);
+    padding: 0.85rem 1rem;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.92rem;
+  }
+  .math-note h3 {
+    margin: 0 0 0.45rem 0;
+    font-size: 0.98rem;
+    color: var(--text);
+  }
+  .math-note p { margin: 0.45rem 0; color: #cbd5e1; }
+  .eq-line {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.45rem 0.7rem;
+    margin: 0.45rem 0;
+    overflow-x: auto;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .swatch {
+    width: 12px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Problem 12* — Fourier Partial Sums, Power Distribution &amp; Asymptotic Limit</h1>
+  <p>W. A. Woyczyński, <em>A First Course in Statistics for Signal Analysis</em> (3rd ed.), Chapter 1</p>
+</header>
+
+<div class="container">
+
+  <!-- Signal Definition -->
+  <div class="card">
+    <h2>Signal Definition &amp; Harmonic Structure</h2>
+    <div class="formula-box">
+      <math xmlns="http://www.w3.org/1998/Math/MathML">
+        <mrow>
+          <msub><mi>x</mi><mi>M</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo>
+          <mo>=</mo>
+          <mfrac><mi>&pi;</mi><mn>4</mn></mfrac>
+          <mo>+</mo>
+          <munderover>
+            <mo>&sum;</mo>
+            <mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow>
+            <mi>M</mi>
+          </munderover>
+          <mo>[</mo>
+          <mfrac>
+            <mrow><msup><mrow><mo>(</mo><mo>&minus;</mo><mn>1</mn><mo>)</mo></mrow><mi>m</mi></msup><mo>&minus;</mo><mn>1</mn></mrow>
+            <mrow><mi>&pi;</mi><msup><mi>m</mi><mn>2</mn></msup></mrow>
+          </mfrac>
+          <mi>cos</mi><mo>(</mo><mi>m</mi><mi>t</mi><mo>)</mo>
+          <mo>&minus;</mo>
+          <mfrac>
+            <msup><mrow><mo>(</mo><mo>&minus;</mo><mn>1</mn><mo>)</mo></mrow><mi>m</mi></msup>
+            <mi>m</mi>
+          </mfrac>
+          <mi>sin</mi><mo>(</mo><mi>m</mi><mi>t</mi><mo>)</mo>
+          <mo>]</mo>
+          <mo>,</mo>
+          <mspace width="1.2em"/>
+          <mo>&minus;</mo><mn>2</mn><mi>&pi;</mi><mo>&lt;</mo><mi>t</mi><mo>&lt;</mo><mn>2</mn><mi>&pi;</mi>
+          <mo>,</mo>
+          <mspace width="1em"/>
+          <msub><mi>T</mi><mn>0</mn></msub><mo>=</mo><mn>2</mn><mi>&pi;</mi>
+          <mo>,</mo>
+          <mspace width="1em"/>
+          <msub><mi>f</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>&pi;</mi></mrow></mfrac>
+        </mrow>
+      </math>
+    </div>
+    <div class="metrics-bar">
+      <div class="metric">
+        <div class="k">Truncation Order M</div>
+        <div class="v" id="mOrder" style="color: var(--accent);">M = 9</div>
+      </div>
+      <div class="metric">
+        <div class="k">Time Average (AV)</div>
+        <div class="v" id="mAvg">&pi;/4 &approx; 0.785398</div>
+      </div>
+      <div class="metric">
+        <div class="k">Total Power P(x<sub>M</sub>)</div>
+        <div class="v" id="mPower" style="color: var(--accent-2);">1.594726</div>
+      </div>
+      <div class="metric">
+        <div class="k">% of Limit Power (&pi;&sup2;/6)</div>
+        <div class="v" id="mPct" style="color: var(--accent-3);">96.948%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Controls -->
+  <div class="card">
+    <h2>Interactive Controls</h2>
+    <div class="controls-grid">
+      <div class="control-group">
+        <div class="group-title">
+          <span>Harmonic Order <i>M</i> (Problem: 0 to 9; extended to 60)</span>
+          <span id="sliderVal" style="color: var(--accent);">9</span>
+        </div>
+        <input type="range" id="mSlider" min="0" max="60" value="9" step="1" />
+        <div class="btn-row" id="presetBtns">
+          <button data-m="0">M=0</button>
+          <button data-m="1">M=1</button>
+          <button data-m="2">M=2</button>
+          <button data-m="3">M=3</button>
+          <button data-m="5">M=5</button>
+          <button data-m="9" class="active">M=9</button>
+          <button data-m="25">M=25</button>
+          <button data-m="60">M=60</button>
+          <button id="playBtn" style="margin-left:auto; border-color: var(--accent-3); color: var(--accent-3);">&#9654; Animate 0&rarr;9</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="group-title"><span>Overlays &amp; Reference</span></div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="showLimit" checked /> <span>Overlay limit signal <i>x</i><sub>&infin;</sub>(<i>t</i>)</span></label>
+          <label><input type="checkbox" id="showPrev" /> <span>Overlay previous partial sum <i>x</i><sub><i>M</i>&minus;1</sub>(<i>t</i>)</span></label>
+          <label><input type="checkbox" id="showGibbs" checked /> <span>Highlight Gibbs overshoot (&approx; 8.95% of jump)</span></label>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="group-title"><span>Frequency-Domain Convention</span></div>
+        <div class="toggle-row">
+          <label><input type="radio" name="specMode" value="bilateral" checked /> <span>Two-sided complex |<i>X<sub>k</sub></i>|<sup>2</sup> for <i>k</i> &isin; [&minus;<i>M</i>, <i>M</i>]</span></label>
+          <label><input type="radio" name="specMode" value="unilateral" /> <span>One-sided harmonic power <i>P<sub>m</sub></i> for <i>m</i> &isin; [0, <i>M</i>]</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plots -->
+  <div class="plots-grid">
+    <!-- Time Domain Plot -->
+    <div class="card full-width">
+      <h2>
+        <span>1. Time-Domain Signal <i>x<sub>M</sub></i>(<i>t</i>) on (&minus;2&pi;, 2&pi;)</span>
+        <span style="font-size:0.82rem; color: var(--muted); font-weight:400;">Period <i>T</i><sub>0</sub> = 2&pi; &approx; 6.2832</span>
+      </h2>
+      <canvas id="timeCanvas"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#38bdf8;"></i> Partial sum <i>x<sub>M</sub></i>(<i>t</i>)</span>
+        <span><i class="swatch" style="background:#f59e0b; border-top: 2px dashed #f59e0b; height:0;"></i> Limit <i>x</i><sub>&infin;</sub>(<i>t</i>)</span>
+        <span><i class="swatch" style="background:#94a3b8;"></i> Previous <i>x</i><sub><i>M</i>&minus;1</sub>(<i>t</i>)</span>
+        <span><i class="swatch" style="background:#f43f5e;"></i> Gibbs peak overshoot near <i>t</i> = &plusmn;&pi;</span>
+      </div>
+    </div>
+
+    <!-- Frequency Domain Magnitude Spectrum -->
+    <div class="card">
+      <h2>
+        <span>2. Frequency-Domain Amplitude Spectrum</span>
+        <span style="font-size:0.8rem; color: var(--muted); font-weight:400;">|<i>X<sub>k</sub></i>| vs. angular freq. &omega;<sub><i>k</i></sub> = <i>k</i></span>
+      </h2>
+      <canvas id="ampCanvas"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#38bdf8;"></i> Spectral magnitude |<i>X<sub>k</sub></i>|</span>
+      </div>
+    </div>
+
+    <!-- Frequency Domain Power Distribution -->
+    <div class="card">
+      <h2>
+        <span>3. Power Distribution Over Frequencies</span>
+        <span style="font-size:0.8rem; color: var(--muted); font-weight:400;">Parseval: &Sigma; |<i>X<sub>k</sub></i>|<sup>2</sup> = <i>P</i>(<i>x<sub>M</sub></i>)</span>
+      </h2>
+      <canvas id="powCanvas"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#f59e0b;"></i> Power at frequency <i>k</i></span>
+        <span><i class="swatch" style="background:#a855f7;"></i> Cumulative power curve</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exact Values Table for M = 0..9 -->
+  <div class="card">
+    <h2>
+      <span>4. Exact Analytical Values for <i>M</i> = 0, 1, &dots;, 9 (Click a row to inspect)</span>
+      <span style="font-size:0.82rem; color: var(--muted); font-weight:400;">Limit power <i>P</i>(<i>x</i><sub>&infin;</sub>) = &pi;&sup2;/6 &approx; 1.64493407</span>
+    </h2>
+    <div class="table-wrap">
+      <table id="summaryTable">
+        <thead>
+          <tr>
+            <th><i>M</i></th>
+            <th>Cosine coeff. <i>a<sub>M</sub></i></th>
+            <th>Sine coeff. <i>b<sub>M</sub></i></th>
+            <th>Harmonic power <i>P<sub>M</sub></i></th>
+            <th>Total power <i>P</i>(<i>x<sub>M</sub></i>)</th>
+            <th>% of Limit (&pi;&sup2;/6)</th>
+            <th>Max |<i>x<sub>M</sub></i>(<i>t</i>)| on (&minus;2&pi;, 2&pi;)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Mathematical Observations & Limit Signal Derivation -->
+  <div class="card">
+    <h2>5. Mathematical Observations &amp; Identification of the Limit Signal <i>x</i><sub>&infin;</sub>(<i>t</i>)</h2>
+    <div class="analysis-grid">
+      <div class="math-note">
+        <h3>Key Observations for <i>M</i> = 0, 1, &dots;, 9</h3>
+        <p><strong>1. Parity of Cosine vs. Sine Terms:</strong> Because (&minus;1)<sup><i>m</i></sup> &minus; 1 = 0 whenever <i>m</i> is even, all even cosine harmonics vanish (<i>a</i><sub>2<i>n</i></sub> = 0), while odd harmonics decay rapidly as <i>a</i><sub>2<i>n</i>&minus;1</sub> = &minus;2/[&pi;(2<i>n</i>&minus;1)<sup>2</sup>] = <i>O</i>(<i>m</i><sup>&minus;2</sup>). Conversely, the sine coefficients <i>b<sub>m</sub></i> = &minus;(&minus;1)<sup><i>m</i></sup>/<i>m</i> = (&minus;1)<sup><i>m</i>+1</sup>/<i>m</i> are non-zero for every <i>m</i> &ge; 1 and decay slowly as <i>O</i>(<i>m</i><sup>&minus;1</sup>).</p>
+        <p><strong>2. Power Convergence:</strong> The DC term contributes <i>P</i><sub>0</sub> = (&pi;/4)<sup>2</sup> = &pi;<sup>2</sup>/16 &approx; 0.61685 (37.5% of the limiting power). Each harmonic <i>m</i> adds <i>P<sub>m</sub></i> = &frac12;(<i>a<sub>m</sub></i><sup>2</sup> + <i>b<sub>m</sub></i><sup>2</sup>). Because <i>b<sub>m</sub></i><sup>2</sup> = 1/<i>m</i><sup>2</sup> dominates <i>a<sub>m</sub></i><sup>2</sup> = <i>O</i>(<i>m</i><sup>&minus;4</sup>), total power grows monotonically toward &pi;<sup>2</sup>/6 &approx; 1.64493 (reaching 96.948% at <i>M</i> = 9).</p>
+        <p><strong>3. Gibbs Phenomenon:</strong> Near <i>t</i> = &plusmn;&pi;, oscillations concentrate rather than vanish. As <i>M</i> increases, the ripples narrow horizontally like <i>O</i>(1/<i>M</i>), while the peak overshoot stabilizes at &approx; 8.95% of the jump height &pi; (peaking near 3.426 instead of &pi; &approx; 3.1416).</p>
+      </div>
+
+      <div class="math-note" style="border-left-color: var(--accent-2);">
+        <h3>Exact Limit Signal <i>x</i><sub>&infin;</sub>(<i>t</i>) = lim<sub><i>M</i>&rarr;&infin;</sub> <i>x<sub>M</sub></i>(<i>t</i>)</h3>
+        <p>Split the series into its even and odd Fourier expansions on (&minus;&pi;, &pi;) and extend 2&pi;-periodically:</p>
+        <div class="eq-line">
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <mrow>
+              <msub><mi>f</mi><mtext>even</mtext></msub><mo>(</mo><mi>t</mi><mo>)</mo>
+              <mo>=</mo>
+              <mfrac><mi>&pi;</mi><mn>4</mn></mfrac>
+              <mo>&minus;</mo>
+              <mfrac><mn>2</mn><mi>&pi;</mi></mfrac>
+              <munderover><mo>&sum;</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><mi>&infin;</mi></munderover>
+              <mfrac><mrow><mi>cos</mi><mo>(</mo><mo>(</mo><mn>2</mn><mi>n</mi><mo>&minus;</mo><mn>1</mn><mo>)</mo><mi>t</mi><mo>)</mo></mrow><msup><mrow><mo>(</mo><mn>2</mn><mi>n</mi><mo>&minus;</mo><mn>1</mn><mo>)</mo></mrow><mn>2</mn></msup></mfrac>
+              <mo>=</mo>
+              <mfrac><mn>1</mn><mn>2</mn></mfrac><mo>|</mo><mi>t</mi><mo>|</mo>
+              <mo>,</mo>
+              <mspace width="0.8em"/>
+              <mi>t</mi><mo>&isin;</mo><mo>[</mo><mo>&minus;</mo><mi>&pi;</mi><mo>,</mo><mi>&pi;</mi><mo>]</mo>
+            </mrow>
+          </math>
+        </div>
+        <div class="eq-line">
+          <math xmlns="http://www.w3.org/1998/Math/MathML">
+            <mrow>
+              <msub><mi>f</mi><mtext>odd</mtext></msub><mo>(</mo><mi>t</mi><mo>)</mo>
+              <mo>=</mo>
+              <munderover><mo>&sum;</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>&infin;</mi></munderover>
+              <mfrac><msup><mrow><mo>(</mo><mo>&minus;</mo><mn>1</mn><mo>)</mo></mrow><mrow><mi>m</mi><mo>+</mo><mn>1</mn></mrow></msup><mi>m</mi></mfrac>
+              <mi>sin</mi><mo>(</mo><mi>m</mi><mi>t</mi><mo>)</mo>
+              <mo>=</mo>
+              <mfrac><mn>1</mn><mn>2</mn></mfrac><mi>t</mi>
+              <mo>,</mo>
+              <mspace width="0.8em"/>
+              <mi>t</mi><mo>&isin;</mo><mo>(</mo><mo>&minus;</mo><mi>&pi;</mi><mo>,</mo><mi>&pi;</mi><mo>)</mo>
+            </mrow>
+          </math>
+        </div>
+        <p><strong>Sum on (&minus;&pi;, &pi;):</strong>
+        <i>x</i><sub>&infin;</sub>(<i>t</i>) = &frac12;|<i>t</i>| + &frac12;<i>t</i> = <strong>max(0, <i>t</i>)</strong> = { 0 for &minus;&pi; &lt; <i>t</i> &le; 0; &nbsp; <i>t</i> for 0 &le; <i>t</i> &lt; &pi; }.</p>
+        <p>Extended with period 2&pi; to (&minus;2&pi;, 2&pi;), <i>x</i><sub>&infin;</sub>(<i>t</i>) is a <strong>periodic half-wave ramp (sawtooth)</strong> that equals 0 on (&minus;&pi;, 0] and (<i>t</i> &minus; 2&pi;) on (&pi;, 2&pi;), with jump discontinuities of height &pi; at <i>t</i> = &plusmn;&pi;, &plusmn;3&pi;, &dots; (where the series converges to the midpoint &pi;/2).</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PI = Math.PI;
+
+function a_m(m) {
+  if (m === 0) return PI / 4;
+  return (m % 2 === 1) ? (-2 / (PI * m * m)) : 0;
+}
+
+function b_m(m) {
+  if (m === 0) return 0;
+  return ((m % 2 === 1) ? 1 : -1) / m;
+}
+
+function X_k(k) {
+  if (k === 0) return { re: PI / 4, im: 0 };
+  const m = Math.abs(k);
+  const am = a_m(m);
+  const bm = b_m(m);
+  return {
+    re: 0.5 * am,
+    im: (k > 0 ? -0.5 * bm : 0.5 * bm)
+  };
+}
+
+function harmonicPower(m) {
+  if (m === 0) return (PI / 4) ** 2;
+  const am = a_m(m);
+  const bm = b_m(m);
+  return 0.5 * (am * am + bm * bm);
+}
+
+function totalPower(M) {
+  let p = 0;
+  for (let m = 0; m <= M; m++) p += harmonicPower(m);
+  return p;
+}
+
+function evalPartialSum(t, M) {
+  let s = PI / 4;
+  for (let m = 1; m <= M; m++) {
+    const am = a_m(m);
+    const bm = b_m(m);
+    if (am !== 0) s += am * Math.cos(m * t);
+    s += bm * Math.sin(m * t);
+  }
+  return s;
+}
+
+function evalLimitSignal(t) {
+  let u = ((t + PI) % (2 * PI));
+  if (u < 0) u += 2 * PI;
+  u -= PI;
+  if (Math.abs(Math.abs(u) - PI) < 1e-12) return PI / 2;
+  return u > 0 ? u : 0;
+}
+
+const LIMIT_POWER = (PI * PI) / 6;
+const tbody = document.querySelector("#summaryTable tbody");
+
+function computeMaxVal(M) {
+  let mx = -Infinity;
+  const N = 4000;
+  for (let i = 0; i <= N; i++) {
+    const t = -2 * PI + (4 * PI * i) / N;
+    const v = evalPartialSum(t, M);
+    if (v > mx) mx = v;
+  }
+  return mx;
+}
+
+for (let M = 0; M <= 9; M++) {
+  const tr = document.createElement("tr");
+  tr.dataset.m = M;
+  const am = a_m(M);
+  const bm = b_m(M);
+  const pm = harmonicPower(M);
+  const tot = totalPower(M);
+  const pct = (100 * tot) / LIMIT_POWER;
+  const mx = computeMaxVal(M);
+
+  const amStr = M === 0 ? "π/4 (0.78540)" : (M % 2 === 1 ? `-2/(π·${M}²) (${am.toFixed(5)})` : "0");
+  const bmStr = M === 0 ? "0" : `${M % 2 === 1 ? "+" : "-"}1/${M} (${bm.toFixed(5)})`;
+
+  tr.innerHTML = `
+    <td>${M}</td>
+    <td>${amStr}</td>
+    <td>${bmStr}</td>
+    <td>${pm.toFixed(6)}</td>
+    <td>${tot.toFixed(6)}</td>
+    <td>${pct.toFixed(3)}%</td>
+    <td>${mx.toFixed(5)}</td>
+  `;
+  tr.addEventListener("click", () => setM(M));
+  tbody.appendChild(tr);
+}
+
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawTimeDomain(M) {
+  const canvas = document.getElementById("timeCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 52, r: 22, t: 22, b: 36 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const tMin = -2 * PI, tMax = 2 * PI;
+  const yMin = -0.6, yMax = 3.75;
+
+  const xOf = t => pad.l + ((t - tMin) / (tMax - tMin)) * pw;
+  const yOf = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.fillStyle = "#94a3b8";
+
+  const yTicks = [0, PI / 4, PI / 2, PI];
+  const yLabels = ["0", "π/4", "π/2", "π"];
+  yTicks.forEach((yv, idx) => {
+    const py = yOf(yv);
+    ctx.beginPath();
+    ctx.moveTo(pad.l, py);
+    ctx.lineTo(w - pad.r, py);
+    ctx.stroke();
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(yLabels[idx], pad.l - 8, py);
+  });
+
+  const tTicks = [-2 * PI, -1.5 * PI, -PI, -0.5 * PI, 0, 0.5 * PI, PI, 1.5 * PI, 2 * PI];
+  const tLabels = ["-2π", "-3π/2", "-π", "-π/2", "0", "π/2", "π", "3π/2", "2π"];
+  tTicks.forEach((tv, idx) => {
+    const px = xOf(tv);
+    ctx.beginPath();
+    ctx.moveTo(px, pad.t);
+    ctx.lineTo(px, h - pad.b);
+    ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(tLabels[idx], px, h - pad.b + 8);
+  });
+
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, yOf(0));
+  ctx.lineTo(w - pad.r, yOf(0));
+  ctx.moveTo(xOf(0), pad.t);
+  ctx.lineTo(xOf(0), h - pad.b);
+  ctx.stroke();
+
+  if (document.getElementById("showLimit").checked) {
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    const segments = [
+      [-2 * PI, -PI - 1e-4],
+      [-PI + 1e-4, PI - 1e-4],
+      [PI + 1e-4, 2 * PI]
+    ];
+    segments.forEach(([a, b]) => {
+      ctx.beginPath();
+      const steps = 250;
+      for (let i = 0; i <= steps; i++) {
+        const t = a + ((b - a) * i) / steps;
+        const y = evalLimitSignal(t);
+        if (i === 0) ctx.moveTo(xOf(t), yOf(y));
+        else ctx.lineTo(xOf(t), yOf(y));
+      }
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  if (document.getElementById("showPrev").checked && M > 0) {
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    const N = 1200;
+    for (let i = 0; i <= N; i++) {
+      const t = tMin + ((tMax - tMin) * i) / N;
+      const y = evalPartialSum(t, M - 1);
+      if (i === 0) ctx.moveTo(xOf(t), yOf(y));
+      else ctx.lineTo(xOf(t), yOf(y));
+    }
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  const N = 1600;
+  let peakT = -PI, peakY = -Infinity;
+  for (let i = 0; i <= N; i++) {
+    const t = tMin + ((tMax - tMin) * i) / N;
+    const y = evalPartialSum(t, M);
+    if (t > -1.3 * PI && t < -0.7 * PI && y > peakY) {
+      peakY = y;
+      peakT = t;
+    }
+    if (i === 0) ctx.moveTo(xOf(t), yOf(y));
+    else ctx.lineTo(xOf(t), yOf(y));
+  }
+  ctx.stroke();
+
+  if (document.getElementById("showGibbs").checked && M >= 1) {
+    const gx = xOf(peakT);
+    const gy = yOf(peakY);
+    ctx.fillStyle = "#f43f5e";
+    ctx.beginPath();
+    ctx.arc(gx, gy, 4.5, 0, 2 * PI);
+    ctx.fill();
+
+    const overshootPct = ((peakY - PI) / PI) * 100;
+    ctx.font = "bold 11.5px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(`Peak = ${peakY.toFixed(3)} (+${overshootPct.toFixed(1)}% of π)`, gx + 8, gy - 2);
+  }
+}
+
+function drawFrequencyDomain(M) {
+  const mode = document.querySelector('input[name="specMode"]:checked').value;
+  const ampCanvas = document.getElementById("ampCanvas");
+  const powCanvas = document.getElementById("powCanvas");
+  const A = setupCanvas(ampCanvas);
+  const P = setupCanvas(powCanvas);
+
+  A.ctx.clearRect(0, 0, A.w, A.h);
+  P.ctx.clearRect(0, 0, P.w, P.h);
+
+  const kMin = mode === "bilateral" ? -Math.max(9, M) : 0;
+  const kMax = Math.max(9, M);
+
+  const items = [];
+  let cumP = 0;
+  for (let k = kMin; k <= kMax; k++) {
+    if (mode === "bilateral") {
+      const active = Math.abs(k) <= M;
+      const c = X_k(k);
+      const mag = active ? Math.hypot(c.re, c.im) : 0;
+      const pow = active ? (c.re * c.re + c.im * c.im) : 0;
+      items.push({ k, mag, pow, active });
+    } else {
+      const active = k <= M;
+      const mag = active ? (k === 0 ? PI / 4 : Math.hypot(a_m(k), b_m(k))) : 0;
+      const pow = active ? harmonicPower(k) : 0;
+      if (active) cumP += pow;
+      items.push({ k, mag, pow, cumP: active ? cumP : null, active });
+    }
+  }
+
+  if (mode === "bilateral") {
+    let run = 0;
+    items.forEach(it => {
+      if (it.active) run += it.pow;
+      it.cumP = it.active ? run : null;
+    });
+  }
+
+  function renderStemChart(ctx, w, h, maxY, getY, color, showCum) {
+    const pad = { l: 48, r: 20, t: 20, b: 34 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const span = Math.max(1, kMax - kMin);
+    const xOf = k => pad.l + ((k - kMin) / span) * pw;
+    const yOf = v => pad.t + ((maxY - v) / maxY) * ph;
+
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.fillStyle = "#94a3b8";
+
+    const nGrid = 4;
+    for (let i = 0; i <= nGrid; i++) {
+      const v = (maxY * i) / nGrid;
+      const py = yOf(v);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, py);
+      ctx.lineTo(w - pad.r, py);
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(v.toFixed(2), pad.l - 6, py);
+    }
+
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, yOf(0));
+    ctx.lineTo(w - pad.r, yOf(0));
+    ctx.stroke();
+
+    const step = kMax - kMin <= 20 ? 1 : (kMax - kMin <= 50 ? 5 : 10);
+    for (let k = kMin; k <= kMax; k++) {
+      if (k % step === 0) {
+        const px = xOf(k);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(k.toString(), px, h - pad.b + 7);
+      }
+    }
+
+    if (showCum) {
+      ctx.strokeStyle = "#a855f7";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      let started = false;
+      items.forEach(it => {
+        if (it.cumP !== null) {
+          const px = xOf(it.k);
+          const py = yOf(it.cumP);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+      });
+      ctx.stroke();
+    }
+
+    items.forEach(it => {
+      if (!it.active) return;
+      const val = getY(it);
+      const px = xOf(it.k);
+      const py = yOf(val);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = kMax - kMin <= 25 ? 2.4 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px, yOf(0));
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(px, py, kMax - kMin <= 25 ? 3.5 : 2.2, 0, 2 * PI);
+      ctx.fill();
+    });
+  }
+
+  const maxAmp = mode === "bilateral" ? 0.95 : 1.25;
+  const maxPow = 1.8;
+
+  renderStemChart(A.ctx, A.w, A.h, maxAmp, it => it.mag, "#38bdf8", false);
+  renderStemChart(P.ctx, P.w, P.h, maxPow, it => it.pow, "#f59e0b", true);
+}
+
+let currentM = 9;
+let animTimer = null;
+
+function setM(M) {
+  currentM = Math.max(0, Math.min(60, M));
+  document.getElementById("mSlider").value = currentM;
+  document.getElementById("sliderVal").textContent = currentM;
+  document.getElementById("mOrder").textContent = `M = ${currentM}`;
+
+  const p = totalPower(currentM);
+  const pct = (100 * p) / LIMIT_POWER;
+  document.getElementById("mPower").textContent = p.toFixed(6);
+  document.getElementById("mPct").textContent = `${pct.toFixed(3)}%`;
+
+  document.querySelectorAll("#presetBtns button[data-m]").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.m) === currentM);
+  });
+
+  document.querySelectorAll("#summaryTable tbody tr").forEach(tr => {
+    tr.classList.toggle("selected-row", Number(tr.dataset.m) === currentM);
+  });
+
+  drawTimeDomain(currentM);
+  drawFrequencyDomain(currentM);
+}
+
+document.getElementById("mSlider").addEventListener("input", e => setM(Number(e.target.value)));
+document.querySelectorAll("#presetBtns button[data-m]").forEach(btn => {
+  btn.addEventListener("click", () => setM(Number(btn.dataset.m)));
+});
+document.getElementById("showLimit").addEventListener("change", () => setM(currentM));
+document.getElementById("showPrev").addEventListener("change", () => setM(currentM));
+document.getElementById("showGibbs").addEventListener("change", () => setM(currentM));
+document.querySelectorAll('input[name="specMode"]').forEach(r => {
+  r.addEventListener("change", () => setM(currentM));
+});
+
+document.getElementById("playBtn").addEventListener("click", function () {
+  if (animTimer) {
+    clearInterval(animTimer);
+    animTimer = null;
+    this.innerHTML = "&#9654; Animate 0&rarr;9";
+    return;
+  }
+  let stepM = 0;
+  setM(0);
+  this.innerHTML = "&#9632; Stop";
+  animTimer = setInterval(() => {
+    stepM++;
+    if (stepM > 9) {
+      clearInterval(animTimer);
+      animTimer = null;
+      document.getElementById("playBtn").innerHTML = "&#9654; Animate 0&rarr;9";
+      return;
+    }
+    setM(stepM);
+  }, 650);
+});
+
+window.addEventListener("resize", () => setM(currentM));
+setM(9);
+</script>
+</body>
+</html>

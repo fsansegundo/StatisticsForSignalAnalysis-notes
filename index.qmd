@@ -1,0 +1,16 @@
+---
+title: "Notes for 'A First Course in Statistics for Signal Analysis, 3rd edition'"
+subtitle: "by W.A. Woyczynski"
+author: "Notes by Fernando San Segundo"
+format:
+  html:
+    embed-resources: true
+    toc: true
+    toc-depth: 4
+    toc-float:
+      collapsed: true
+      location: left
+---
+
++ [Notes for the chapters, pdf file](./StatisticsForSignalAnalysis-notes.pdf)
++ [Webapp for Ch01, exercises 12 and 13 (created with Google Gemini)](./webapps/Ch01_problem12_fourier_explorer.html)
